@@ -29,6 +29,7 @@
 * Expired access tokens are refreshed automatically when a refresh token is
   available, instead of failing the request.
 * Requests carry a package user agent.
+* The DESCRIPTION `URL` field lists the documentation site, so CRAN links to it.
 
 ## Behaviour changes
 
