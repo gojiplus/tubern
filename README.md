@@ -1,4 +1,4 @@
-## tubern: R Client for the YouTube Analytics and Reporting API
+# tubern: R Client for the YouTube Analytics and Reporting API
 
 [![CRAN_Status_Badge](https://www.r-pkg.org:443/badges/version/tubern)](https://www.r-pkg.org:443/badges/version/tubern)
 ![](https://cranlogs.r-pkg.org/badges/grand-total/tubern)
