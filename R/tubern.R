@@ -10,7 +10,7 @@
 #' @importFrom graphics barplot points
 #' @importFrom rlang abort warn inform caller_env
 #' @importFrom checkmate assert_character assert_string assert_flag assert_int
-#' @importFrom checkmate assert_number assert_list check_string
+#' @importFrom checkmate assert_list
 #' @name tubern
 "_PACKAGE"
 
