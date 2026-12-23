@@ -6,7 +6,7 @@ Author: Gaurav Sood [aut, cre]
 Maintainer: Gaurav Sood <gsood07@gmail.com>
 Description: Provides access to YouTube Analytics API v2 for retrieving 
     YouTube Analytics data including views, engagement metrics, demographics, and 
-    revenue data. Supports OAuth 2.0 authentication and channel group management. 
+    revenue data. Supports 'OAuth' 2.0 authentication and channel group management.
     See <https://developers.google.com/youtube/analytics/> for API documentation.
 URL: https://gojiplus.github.io/tubern/, https://github.com/gojiplus/tubern
 BugReports: https://github.com/gojiplus/tubern/issues

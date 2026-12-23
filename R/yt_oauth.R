@@ -18,12 +18,14 @@
 #'     \item \code{"analytics"} - Basic analytics data (views, likes, etc.) - Default
 #'     \item \code{"monetary"} - Includes revenue and monetization data
 #'     \item \code{"full"} - Full access including group management (create/delete)
-#'     \item \code{"auto"} - Automatically detect scope based on first API call
+#'     \item \code{"auto"} - Use the basic analytics permissions
 #'   }
 #' @param token Path to the file holding the token. Defaults to
 #'   \code{.tubern-oauth} in the working directory.
 #' @param setup_guide Logical. Show the setup guide for first-time users
 #'   (default: TRUE for interactive sessions)
+#' @param reauthenticate If TRUE, sign in again even if a token exists.
+#'   Replaces the tubern cache only after successful authorization.
 #' @param \dots Additional arguments passed to
 #'   \code{\link[httr2]{oauth_flow_auth_code}}
 #'
@@ -41,11 +43,11 @@
 #'
 #'    # Setup with monetary scope for revenue data
 #'    yt_oauth("your-client-id.apps.googleusercontent.com", "your-client-secret",
-#'             scope = "monetary")
+#'             scope = "monetary", token = ".tubern-oauth-monetary")
 #'
 #'    # Setup with full scope for group management (create/delete groups)
 #'    yt_oauth("your-client-id.apps.googleusercontent.com", "your-client-secret",
-#'             scope = "full")
+#'             scope = "full", token = ".tubern-oauth-full")
 #'
 #'    # Skip setup guide
 #'    yt_oauth("your-client-id.apps.googleusercontent.com", "your-client-secret",
@@ -54,11 +56,13 @@
 
 yt_oauth <- function(app_id = NULL, app_secret = NULL,
                      scope = "analytics", token = ".tubern-oauth",
-                     setup_guide = interactive(), ...) {
+                     setup_guide = interactive(), ..., reauthenticate = FALSE) {
 
   assert_string(scope, .var.name = "scope")
   assert_string(token, .var.name = "token")
-  assert_flag(setup_guide, .var.name = "setup_guide")
+  assert_flag(setup_guide)
+  assert_flag(reauthenticate)
+  scopes <- .get_oauth_scopes(scope)
 
   if (!file.exists(token) && identical(token, ".tubern-oauth") && file.exists(".httr-oauth")) {
     tubern_inform("Leaving .httr-oauth untouched. Use yt_oauth(app_id, app_secret) for tubern.")
@@ -71,7 +75,16 @@ yt_oauth <- function(app_id = NULL, app_secret = NULL,
 
   if (file.exists(token)) {
     saved <- .read_token_file(token)
-    if (!.token_expired(saved) || !is.null(saved$refresh_token)) {
+    if (!reauthenticate && (!.token_expired(saved) || !is.null(saved$refresh_token))) {
+      if (!missing(scope)) {
+        granted <- unlist(strsplit(as.character(saved$scope), " ", fixed = TRUE))
+        if (!all(scopes %in% granted)) {
+          tubern_abort(
+            "Unverified scope. Use another token path or reauthenticate = TRUE.",
+            class = "auth"
+          )
+        }
+      }
       tubern_inform("Using existing authentication token")
       options(google_token = saved, tubern.oauth_client = NULL)
       if (!is.null(app_id) && !is.null(app_secret)) {
@@ -100,8 +113,6 @@ yt_oauth <- function(app_id = NULL, app_secret = NULL,
   }
 
   client <- .oauth_client(app_id, app_secret)
-  scopes <- .get_oauth_scopes(scope)
-
   tubern_inform(paste("Setting up OAuth with scope:", scope))
   tubern_inform("Opening browser for authentication...")
 
@@ -123,8 +134,8 @@ yt_oauth <- function(app_id = NULL, app_secret = NULL,
     }
   )
 
-  options(google_token = google_token, tubern.oauth_client = client)
   .save_token_file(google_token, token)
+  options(google_token = google_token, tubern.oauth_client = client)
   tubern_inform("Authentication successful!")
 
   tryCatch({

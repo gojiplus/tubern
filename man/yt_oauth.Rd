@@ -10,7 +10,8 @@ yt_oauth(
   scope = "analytics",
   token = ".tubern-oauth",
   setup_guide = interactive(),
-  ...
+  ...,
+  reauthenticate = FALSE
 )
 }
 \arguments{
@@ -23,7 +24,7 @@ yt_oauth(
   \item \code{"analytics"} - Basic analytics data (views, likes, etc.) - Default
   \item \code{"monetary"} - Includes revenue and monetization data
   \item \code{"full"} - Full access including group management (create/delete)
-  \item \code{"auto"} - Automatically detect scope based on first API call
+  \item \code{"auto"} - Use the basic analytics permissions
 }}
 
 \item{token}{Path to the file holding the token. Defaults to
@@ -34,6 +35,9 @@ yt_oauth(
 
 \item{\dots}{Additional arguments passed to
 \code{\link[httr2]{oauth_flow_auth_code}}}
+
+\item{reauthenticate}{If TRUE, sign in again even if a token exists.
+Replaces the tubern cache only after successful authorization.}
 }
 \value{
 Sets the google_token option and saves the token file. Called for
@@ -59,11 +63,11 @@ working directory still read .httr-oauth expecting httr tokens.
 
    # Setup with monetary scope for revenue data
    yt_oauth("your-client-id.apps.googleusercontent.com", "your-client-secret",
-            scope = "monetary")
+            scope = "monetary", token = ".tubern-oauth-monetary")
 
    # Setup with full scope for group management (create/delete groups)
    yt_oauth("your-client-id.apps.googleusercontent.com", "your-client-secret",
-            scope = "full")
+            scope = "full", token = ".tubern-oauth-full")
 
    # Skip setup guide
    yt_oauth("your-client-id.apps.googleusercontent.com", "your-client-secret",

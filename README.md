@@ -46,12 +46,15 @@ yt_oauth()
 yt_oauth("your-client-id.apps.googleusercontent.com", "your-client-secret")
 
 # For revenue data (requires special permission)
-yt_oauth("your-client-id.apps.googleusercontent.com", "your-client-secret", scope = "monetary")
+yt_oauth("your-client-id.apps.googleusercontent.com", "your-client-secret",
+         scope = "monetary", token = ".tubern-oauth-monetary")
 ```
 
 Keep `.tubern-oauth` private and out of version control. To refresh an
 expired token in a new session, supply the original client ID and secret.
-Use a separate cache path when switching scopes or accounts.
+Use a separate cache path when switching scopes or accounts. If Google
+rejects a refresh token, call `yt_oauth(app_id, app_secret, reauthenticate = TRUE)`
+with the intended scope and token path.
 
 ### 2. Get Analytics with Smart Dates
 

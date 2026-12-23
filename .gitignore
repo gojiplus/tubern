@@ -12,4 +12,4 @@ tests/testthat/token_file.rds
 client_secret_*.json
 tests/testthat/_problems/
 docs
-.tubern-oauth
+.tubern-oauth*

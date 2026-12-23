@@ -8,6 +8,9 @@
 
 ## New features
 
+* Use `yt_oauth(app_id, app_secret, reauthenticate = TRUE)` to replace a
+  revoked token. An explicitly requested scope must match the cached grant.
+
 * `get_report(async = TRUE)` returns a promise for a YouTube Analytics
   report. Requests and retry delays run without blocking R. Calls remain
   synchronous by default.

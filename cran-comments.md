@@ -2,7 +2,7 @@
 
 On macOS 27.0.1 (arm64) with R 4.6.0, R CMD check --as-cran including
 incoming checks and the PDF manual completed with 0 errors, 0 warnings
-and 0 notes. The development suite passed 381 assertions and skipped
+and 0 notes. The development suite passed 397 assertions and skipped
 15 tests. Local HTTP fixtures exercised asynchronous reports and retries.
 
 ## Summary of changes

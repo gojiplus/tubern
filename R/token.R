@@ -62,7 +62,7 @@ yt_access_token <- function() {
       tubern_abort(
         c(
           "The access token has expired and cannot be refreshed.",
-          "Run yt_oauth(app_id, app_secret) with the original app credentials."
+          "Run yt_oauth(app_id, app_secret, reauthenticate = TRUE) to sign in again."
         ),
         class = "auth"
       )
@@ -73,7 +73,7 @@ yt_access_token <- function() {
         tubern_abort(
           c(
             paste("Could not refresh the access token:", conditionMessage(e)),
-            "Run yt_oauth(app_id, app_secret) with the original app credentials."
+            "Run yt_oauth(app_id, app_secret, reauthenticate = TRUE) to sign in again."
           ),
           class = "auth"
         )
