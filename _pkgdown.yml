@@ -1,8 +1,8 @@
 url: https://gojiplus.github.io/tubern
 
 template:
-  params:
-    bootswatch: cosmo
+  bootstrap: 5
+  bootswatch: cosmo
 
 authors:
   Gaurav Sood:

@@ -1,7 +1,7 @@
 # tubern: R Client for the YouTube Analytics and Reporting API
 
 [![CRAN_Status_Badge](https://www.r-pkg.org:443/badges/version/tubern)](https://www.r-pkg.org:443/badges/version/tubern)
-![](https://cranlogs.r-pkg.org/badges/grand-total/tubern)
+![Total CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/tubern)
 [![R-CMD-check](https://github.com/gojiplus/tubern/actions/workflows/R-CMD-check.yml/badge.svg)](https://github.com/gojiplus/tubern/actions/workflows/R-CMD-check.yml)
 
 tubern provides an R interface to the [YouTube Analytics API v2](https://developers.google.com/youtube/analytics), allowing you to retrieve YouTube Analytics data for channels and content owners. The package supports authentication via OAuth 2.0 and provides functions for getting analytics reports and managing channel groups.
@@ -126,6 +126,23 @@ get_available_dimensions()
 yt_diagnose()  # Check setup
 check_api_quota()  # Monitor API usage
 ```
+
+### 6. Read groups a few pages at a time
+
+The development version can return one row per group. By default,
+`list_groups()` fetches one page and returns the API response as a list.
+
+```r
+groups <- list_groups(c(mine = TRUE), max_pages = 3, simplify = TRUE)
+attr(groups, "pages_read")
+
+token <- attr(groups, "next_page_token")
+if (!is.null(token)) {
+  more_groups <- list_groups(c(mine = TRUE), page_token = token, simplify = TRUE)
+}
+```
+
+Use `max_pages = Inf` to collect all pages in one call.
 
 ## API Reference
 
