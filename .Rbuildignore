@@ -22,3 +22,4 @@ dev
 ^\.lintr$
 ^\.codespellrc$
 ^lychee\.toml$
+^\.git$

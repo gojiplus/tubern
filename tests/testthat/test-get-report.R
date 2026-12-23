@@ -152,3 +152,16 @@ test_that("get_report with real API works", {
   )
   expect_type(get_info, "list")
 })
+
+test_that("fractional report and group limits fail before any network call", {
+  calls <- 0L
+  local_mocked_bindings(tubern_GET = function(...) {
+    calls <<- calls + 1L
+    list()
+  })
+  report <- function(...) get_report("channel==MINE", "views", "last_7_days", ...)
+  expect_error(report(max_results = 2 + 1e-9), "max_results")
+  expect_error(report(start_index = 2 - 1e-9), "start_index")
+  expect_error(list_groups(c(mine = TRUE), max_pages = 1 + 1e-9), "max_pages")
+  expect_identical(calls, 0L)
+})

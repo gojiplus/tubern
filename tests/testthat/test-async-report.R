@@ -17,6 +17,10 @@ await_report <- function(pending) {
 test_that("a delayed report leaves R free and resolves to the synchronous result", {
   app <- webfakes::new_app()
   app$get("/v2/reports", function(req, res) {
+    required <- c("ids", "metrics", "startDate", "endDate")
+    if (!setequal(names(req$query), required)) {
+      return(res$set_status(400L)$send_json(list(error = "Unexpected report defaults")))
+    }
     if (req$query$ids != "channel==MINE" || req$query$metrics != "views") {
       return(res$set_status(400L)$send_json(list(error = "Invalid query")))
     }

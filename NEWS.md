@@ -1,4 +1,6 @@
-# tubern (development version)
+# tubern 0.6.0
+
+## New features
 
 * `get_report(async = TRUE)` returns a promise for a YouTube Analytics
   report. Requests and retry delays run without blocking R. Calls remain
@@ -6,8 +8,6 @@
 * `list_groups()` can collect multiple pages with `max_pages` and return
   one row per group with `simplify = TRUE`. It stops before requesting a
   repeated page token. The default remains a single page as a list.
-
-# tubern 0.6.0
 
 ## Breaking changes
 
@@ -40,7 +40,10 @@
 * Requests carry a package user agent.
 * The DESCRIPTION `URL` field lists the documentation site, so CRAN links to it.
 
-## Behaviour changes
+## Behavior changes
+
+* Report row limits, starting indexes and group page limits reject
+  fractional values, including values within rounding distance of an integer.
 
 * A metric, dimension or filter dimension that this package does not recognize
   now warns and is sent to the API, rather than aborting the request. The

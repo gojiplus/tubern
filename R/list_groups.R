@@ -29,7 +29,7 @@
 #' }
 list_groups <- function(filter, page_token = NULL, ..., max_pages = 1, simplify = FALSE) {
   assert_string(page_token, null.ok = TRUE, min.chars = 1)
-  if (!identical(max_pages, Inf)) assert_int(max_pages, lower = 1)
+  if (!identical(max_pages, Inf)) assert_int(max_pages, lower = 1, tol = 0)
   assert_flag(simplify)
 
   query <- as.list(filter)

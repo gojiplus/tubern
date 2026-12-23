@@ -1,17 +1,14 @@
-This is a minor release. It moves the HTTP layer from httr to httr2 and
-renames four functions, both of which are breaking for users; the details
-are below and in NEWS.md.
+## Local checks for tubern 0.6.0
 
-## Test environments
-
-* local macOS (Tahoe 26.3.1), R 4.5.2
-* GitHub Actions: ubuntu (devel, release, oldrel-1), macOS, windows
-* win-builder (devel, release)
-
-## R CMD check results
-There were no ERRORs, WARNINGs or NOTEs.
+On macOS 27.0.1 (arm64) with R 4.6.0, R CMD check --as-cran including
+incoming checks and the PDF manual completed with 0 errors, 0 warnings
+and 0 notes. The development suite passed 381 assertions and skipped
+15 tests. Local HTTP fixtures exercised asynchronous reports and retries.
 
 ## Summary of changes
+
+* Reports can run asynchronously. Group lists support pagination.
+  Both features are opt-in.
 
 * The package now uses httr2 throughout, authentication included, and no
   longer depends on httr. Tokens saved by earlier versions are httr

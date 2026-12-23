@@ -155,13 +155,8 @@ get_report <- function(ids, metrics, start_date = NULL, end_date = NULL,
     }
   }
 
-  if (!is.null(max_results)) {
-    assert_int(max_results, lower = 1, upper = 200, .var.name = "max_results")
-  }
-
-  if (!is.null(start_index)) {
-    assert_int(start_index, lower = 1, .var.name = "start_index")
-  }
+  assert_int(max_results, lower = 1, upper = 200, null.ok = TRUE, tol = 0)
+  assert_int(start_index, lower = 1, null.ok = TRUE, tol = 0)
 
   # httr2 percent-encodes query values itself; encoding here too would double-
   # encode anything that needs escaping.
