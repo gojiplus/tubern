@@ -14,6 +14,11 @@ NULL
 .oauth_auth_url <- "https://accounts.google.com/o/oauth2/auth"
 .oauth_token_url <- "https://oauth2.googleapis.com/token"
 
+.sign_in_advice <- paste(
+  "Use the original scope and token path when signing in again.",
+  "Run yt_oauth(app_id, app_secret, scope = scope, token = path, reauthenticate = TRUE)."
+)
+
 #' Build the OAuth client for a set of app credentials
 #'
 #' @param app_id Client ID from Google Cloud Console
@@ -62,7 +67,7 @@ yt_access_token <- function() {
       tubern_abort(
         c(
           "The access token has expired and cannot be refreshed.",
-          "Run yt_oauth(app_id, app_secret, reauthenticate = TRUE) to sign in again."
+          .sign_in_advice
         ),
         class = "auth"
       )
@@ -73,7 +78,7 @@ yt_access_token <- function() {
         tubern_abort(
           c(
             paste("Could not refresh the access token:", conditionMessage(e)),
-            "Run yt_oauth(app_id, app_secret, reauthenticate = TRUE) to sign in again."
+            .sign_in_advice
           ),
           class = "auth"
         )
@@ -85,7 +90,7 @@ yt_access_token <- function() {
   access <- token$access_token
   if (is.null(access) || !nzchar(access)) {
     tubern_abort(
-      "The stored token carries no access token. Run yt_oauth() again.",
+      c("The stored token carries no access token.", .sign_in_advice),
       class = "auth"
     )
   }

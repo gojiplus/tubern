@@ -362,8 +362,9 @@ yt_quick_plot(daily_trends, x_col = "day", y_col = "views")
 # Run diagnostics
 yt_diagnose()
 
-# Re-authenticate
-yt_oauth("your-client-id", "your-client-secret")
+# Reauthorize the analytics cache. For revenue, reuse the monetary scope and its path.
+yt_oauth("your-client-id", "your-client-secret", scope = "analytics",
+         token = ".tubern-oauth", reauthenticate = TRUE)
    ```
 
 2. **API Quota Exceeded**

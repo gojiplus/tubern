@@ -52,3 +52,16 @@ test_that("a requested scope cannot silently reuse a different grant", {
   yt_oauth(scope = "analytics", token = path)
   expect_identical(getOption("google_token"), token)
 })
+
+test_that("diagnostics distinguish a cached token from a validated grant", {
+  token <- fake_token()
+  token$expires_at <- 1
+  withr::local_options(google_token = token)
+  local_mocked_bindings(
+    req_perform = function(...) httr2::response(200),
+    check_api_quota = function(...) invisible(NULL)
+  )
+  report <- capture.output(yt_diagnose())
+  expect_true(any(grepl("expired", report)))
+  expect_false(any(grepl("validation passed", report)))
+})

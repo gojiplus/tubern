@@ -304,7 +304,7 @@ with_retry <- function(expr,
     "401" = list(
       message = paste(
         "Authentication failed.",
-        "Run yt_oauth(app_id, app_secret, reauthenticate = TRUE) with the intended scope."
+        .sign_in_advice
       ),
       class = "auth"
     ),
@@ -400,7 +400,7 @@ check_api_quota <- function() {
     tubern_auth_error = function(e) {
       tubern_inform(c(
         "Authentication issue. Try:",
-        "- Running yt_oauth(app_id, app_secret, reauthenticate = TRUE)",
+        .sign_in_advice,
         "- Checking your OAuth scopes",
         "- Verifying your Google Cloud project settings"
       ))
@@ -427,20 +427,12 @@ yt_diagnose <- function() {
   if (is.null(token)) {
     cat("   X No authentication token found\n")
     cat("   -> Run yt_oauth() to authenticate\n\n")
+  } else if (is.null(token$access_token) || !nzchar(token$access_token)) {
+    cat("   X No access token available\n", .sign_in_advice, "\n\n")
+  } else if (.token_expired(token)) {
+    cat("   Access token expired or near expiry. The API check may refresh it.\n\n")
   } else {
-    cat("   OK Authentication token present\n")
-
-    tryCatch(
-      {
-        yt_check_token()
-        cat("   OK Token validation passed\n")
-      },
-      error = function(e) {
-        cat("   X Token validation failed\n")
-        cat("   -> Run yt_oauth(app_id, app_secret, reauthenticate = TRUE)\n")
-      }
-    )
-    cat("\n")
+    cat("   Access token present. The API check tests access.\n\n")
   }
 
   cat("2. Network Connectivity:\n")
