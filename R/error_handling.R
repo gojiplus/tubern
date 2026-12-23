@@ -304,7 +304,7 @@ with_retry <- function(expr,
     "401" = list(
       message = paste(
         "Authentication failed.",
-        "Run yt_oauth() to refresh your token or check your OAuth scopes."
+        "Run yt_oauth(app_id, app_secret, reauthenticate = TRUE) with the intended scope."
       ),
       class = "auth"
     ),
@@ -400,7 +400,7 @@ check_api_quota <- function() {
     tubern_auth_error = function(e) {
       tubern_inform(c(
         "Authentication issue. Try:",
-        "- Running yt_oauth() again",
+        "- Running yt_oauth(app_id, app_secret, reauthenticate = TRUE)",
         "- Checking your OAuth scopes",
         "- Verifying your Google Cloud project settings"
       ))
@@ -437,7 +437,7 @@ yt_diagnose <- function() {
       },
       error = function(e) {
         cat("   X Token validation failed\n")
-        cat("   -> Run yt_oauth() to refresh your token\n")
+        cat("   -> Run yt_oauth(app_id, app_secret, reauthenticate = TRUE)\n")
       }
     )
     cat("\n")

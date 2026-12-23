@@ -149,7 +149,8 @@ daily_engagement <- get_daily_performance(
 #### Revenue Reports (Requires Monetary Scope)
 ```{r revenue}
 # Set up OAuth with monetary scope first
-yt_oauth("your-client-id", "your-client-secret", scope = "monetary")
+yt_oauth("your-client-id", "your-client-secret", scope = "monetary",
+         token = ".tubern-oauth-monetary")
 
 # Get revenue data
 revenue <- get_revenue_report("last_month")
@@ -241,7 +242,7 @@ check_api_quota()
 # tubern now provides helpful error messages and suggestions
 # for authentication, API quota, parameter errors, etc.
 
-# Example: If OAuth token expires, tubern will suggest running yt_oauth() again
+# For a revoked token use yt_oauth(app_id, app_secret, reauthenticate = TRUE).
 # Example: If API quota is exceeded, tubern will suggest ways to reduce usage
 ```
 

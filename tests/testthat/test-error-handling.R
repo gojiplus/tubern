@@ -33,6 +33,7 @@ test_that(".parse_api_error handles 401 errors", {
   result <- tubern:::.parse_api_error(401, NULL)
   expect_equal(result$class, "auth")
   expect_true(grepl("Authentication", result$message))
+  expect_match(result$message, "reauthenticate = TRUE")
 })
 
 test_that(".parse_api_error handles 403 quota errors", {
