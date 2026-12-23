@@ -1,3 +1,9 @@
+# tubern (development version)
+
+* `list_groups()` can collect multiple pages with `max_pages` and return
+  one row per group with `simplify = TRUE`. It stops before requesting a
+  repeated page token. The default remains a single page as a list.
+
 # tubern 0.6.0
 
 ## Breaking changes
