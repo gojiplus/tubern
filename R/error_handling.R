@@ -155,27 +155,28 @@ with_retry <- function(expr,
   }
 
   make_request <- function() {
-    req <- request(.api_base)
-    req <- req_url_path_append(req, path)
-    if (length(query)) req <- req_url_query(req, !!!query)
-    req <- req_method(req, method)
-    req <- req_auth_bearer_token(req, if (async) access_token else yt_access_token())
-    req <- req_user_agent(req, paste0(
-      "tubern/", utils::packageVersion("tubern"),
+    http_request <- request(.api_base)
+    http_request <- req_url_path_append(http_request, path)
+    if (length(query)) http_request <- req_url_query(http_request, !!!query)
+    http_request <- req_method(http_request, method)
+    token <- if (async) access_token else yt_access_token()
+    http_request <- req_auth_bearer_token(http_request, token)
+    http_request <- req_user_agent(http_request, paste0(
+      "tubern/", packageVersion("tubern"),
       " (https://github.com/gojiplus/tubern)"
     ))
-    if (!is.null(body)) req <- req_body_json(req, body)
+    if (!is.null(body)) http_request <- req_body_json(http_request, body)
     # Status handling stays with .handle_api_response(), which raises the
     # package's own condition classes; httr2 would otherwise raise its
     # httr2_http_* conditions before that code ever runs.
-    req <- req_error(req, is_error = function(resp) FALSE)
+    http_request <- req_error(http_request, is_error = function(response) FALSE)
 
     parse_response <- function(response) .handle_api_response(response, query = query)
     if (async) {
-      pending <- httr2::req_perform_promise(req, pool = pool)
+      pending <- httr2::req_perform_promise(http_request, pool = pool)
       return(promises::then(pending, parse_response, network_error))
     }
-    response <- tryCatch(req_perform(req), httr2_failure = network_error)
+    response <- tryCatch(req_perform(http_request), httr2_failure = network_error)
     parse_response(response)
   }
 
@@ -195,27 +196,27 @@ with_retry <- function(expr,
 #' NULL rather than an error, because resp_body_raw() aborts on one and a
 #' 204 has nothing to parse.
 #'
-#' @param resp httr2 response object
+#' @param response httr2 response object
 #' @return Parsed list, or NULL for an empty body
 #' @keywords internal
 #' @noRd
-.resp_parsed <- function(resp) {
-  if (!resp_has_body(resp)) {
+.resp_parsed <- function(response) {
+  if (!resp_has_body(response)) {
     return(NULL)
   }
-  resp_body_json(resp, simplifyVector = FALSE)
+  resp_body_json(response, simplifyVector = FALSE)
 }
 
 #' Handle API response and convert errors to rlang conditions
 #'
-#' @param req httr2 response object
+#' @param response httr2 response object
 #' @param query The request's query list, used to explain a rejected
 #'   dimension/metric combination
 #' @return Parsed content if successful
 #' @keywords internal
 #' @noRd
-.handle_api_response <- function(req, query = NULL) {
-  status <- resp_status(req)
+.handle_api_response <- function(response, query = NULL) {
+  status <- resp_status(response)
 
   # Any 2xx is a success. groups.delete and groupItems.delete document HTTP 204
   # with an empty body, which has nothing to parse.
@@ -223,10 +224,10 @@ with_retry <- function(expr,
     if (status == 204) {
       return(list())
     }
-    return(.resp_parsed(req))
+    return(.resp_parsed(response))
   }
 
-  error_content <- tryCatch(.resp_parsed(req), error = function(e) NULL)
+  error_content <- tryCatch(.resp_parsed(response), error = function(e) NULL)
 
   error_info <- .parse_api_error(status, error_content, query = query)
 
@@ -234,7 +235,7 @@ with_retry <- function(expr,
     error_info$message,
     class = error_info$class,
     status_code = status,
-    response = req,
+    response = response,
     api_error = error_content
   )
 }
@@ -445,10 +446,10 @@ yt_diagnose <- function() {
   cat("2. Network Connectivity:\n")
   tryCatch(
     {
-      test_req <- req_perform(
-        req_error(request("https://www.googleapis.com"), is_error = function(resp) FALSE)
+      test_response <- req_perform(
+        req_error(request("https://www.googleapis.com"), is_error = function(response) FALSE)
       )
-      if (resp_status(test_req) == 200) {
+      if (resp_status(test_response) == 200) {
         cat("   OK Network connection to Google APIs working\n")
       } else {
         cat("   X Network connection issues detected\n")
