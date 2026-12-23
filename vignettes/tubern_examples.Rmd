@@ -242,7 +242,7 @@ check_api_quota()
 # tubern now provides helpful error messages and suggestions
 # for authentication, API quota, parameter errors, etc.
 
-# For a revoked token use yt_oauth(app_id, app_secret, reauthenticate = TRUE).
+# For a revoked token add reauthenticate = TRUE to the original call, keeping scope and token.
 # Example: If API quota is exceeded, tubern will suggest ways to reduce usage
 ```
 
