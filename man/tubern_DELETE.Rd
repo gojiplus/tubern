@@ -4,14 +4,14 @@
 \alias{tubern_DELETE}
 \title{DELETE}
 \usage{
-tubern_DELETE(path, query = NULL, body = "", ...)
+tubern_DELETE(path, query = NULL, body = NULL, ...)
 }
 \arguments{
 \item{path}{path to specific API request URL}
 
 \item{query}{query list}
 
-\item{body}{passing image through body}
+\item{body}{Named list to encode as JSON.}
 
 \item{\dots}{Ignored; kept for backward compatibility.}
 }

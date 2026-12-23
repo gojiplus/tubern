@@ -481,6 +481,7 @@ NULL
   }, character(1))
 
   all_valid <- c(names(.valid_dimensions), .filter_only_dimensions)
+  .abort_known_invalid(filter_dims, .known_invalid_dimensions, "filter")
   unknown_filter_dims <- filter_dims[!filter_dims %in% all_valid]
 
   if (length(unknown_filter_dims) > 0) {

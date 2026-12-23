@@ -8,7 +8,7 @@ add_group(resource_details, ...)
 }
 \arguments{
 \item{resource_details}{Named nested list. Required. Must provide:
-snippet with title (required), and optionally description and contentDetails with itemType}
+`snippet$title` and `contentDetails$itemType`.}
 
 \item{\dots}{Additional arguments passed to \code{\link[tubern]{tubern_POST}}.}
 }
@@ -22,8 +22,7 @@ Creates a new channel group.
 \dontrun{
 add_group(list(
   snippet = list(
-    title = "My Channel Group",
-    description = "A group for organizing channels"
+    title = "My Channel Group"
   ),
   contentDetails = list(itemType = "youtube#channel")
 ))

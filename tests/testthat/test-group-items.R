@@ -10,7 +10,7 @@ test_that("add_group_item constructs correct API call", {
   expect_equal(res$method, "POST")
   expect_equal(res$path, "groupItems")
   expect_null(res$query)
-  expect_equal(res$body, jsonlite::toJSON(resource_details, auto_unbox = TRUE))
+  expect_equal(res$body, resource_details)
 })
 
 test_that("list_group_items constructs correct API call", {
@@ -38,5 +38,5 @@ test_that("delete_group_item constructs correct API call", {
   expect_equal(res$method, "DELETE")
   expect_equal(res$path, "groupItems")
   expect_equal(res$query, list(id = "gi123"))
-  expect_equal(res$body, "")
+  expect_null(res$body)
 })

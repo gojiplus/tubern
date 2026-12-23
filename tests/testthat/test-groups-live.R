@@ -1,5 +1,5 @@
 test_that("group management lifecycle works", {
-  skip_on_cran()
+  skip_if(Sys.getenv("TUBERN_WRITE") != "true", "Set TUBERN_WRITE=true for group changes.")
   skip_if_no_token()
 
   test_group_id <- NULL
@@ -22,7 +22,7 @@ test_that("group management lifecycle works", {
   expect_equal(test_group$snippet$title, "tubern_test_group")
   test_group_id <- test_group$id
 
-  groups <- list_groups(filter = c(mine = TRUE))
+  groups <- list_groups(filter = c(mine = TRUE), max_pages = Inf)
   expect_true(!is.null(groups$items))
   group_ids <- vapply(groups$items, function(x) x$id, character(1))
   expect_true(test_group_id %in% group_ids)
@@ -36,7 +36,7 @@ test_that("group management lifecycle works", {
   delete_group(id = test_group_id)
   test_group_id <- NULL
 
-  groups_after <- list_groups(filter = c(mine = TRUE))
+  groups_after <- list_groups(filter = c(mine = TRUE), max_pages = Inf)
   if (!is.null(groups_after$items) && length(groups_after$items) > 0) {
     get_id <- function(x) x$id
     group_ids_after <- vapply(groups_after$items, get_id, character(1))

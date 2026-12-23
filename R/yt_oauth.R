@@ -60,6 +60,10 @@ yt_oauth <- function(app_id = NULL, app_secret = NULL,
   assert_string(token, .var.name = "token")
   assert_flag(setup_guide, .var.name = "setup_guide")
 
+  if (!file.exists(token) && identical(token, ".tubern-oauth") && file.exists(".httr-oauth")) {
+    tubern_inform("Leaving .httr-oauth untouched. Use yt_oauth(app_id, app_secret) for tubern.")
+  }
+
   if (setup_guide && !file.exists(token) && is.null(app_id)) {
     .show_oauth_setup_guide()
     return(invisible())
@@ -67,9 +71,9 @@ yt_oauth <- function(app_id = NULL, app_secret = NULL,
 
   if (file.exists(token)) {
     saved <- .read_token_file(token)
-    if (!is.null(saved)) {
+    if (!.token_expired(saved) || !is.null(saved$refresh_token)) {
       tubern_inform("Using existing authentication token")
-      options(google_token = saved)
+      options(google_token = saved, tubern.oauth_client = NULL)
       if (!is.null(app_id) && !is.null(app_secret)) {
         # Keep the client around so an expired token can be refreshed.
         options(tubern.oauth_client = .oauth_client(app_id, app_secret))

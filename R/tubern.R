@@ -4,7 +4,6 @@
 #' @importFrom httr2 req_auth_bearer_token req_user_agent req_body_json req_error
 #' @importFrom httr2 req_perform resp_status resp_body_json resp_has_body
 #' @importFrom httr2 oauth_client oauth_flow_auth_code oauth_flow_refresh
-#' @importFrom jsonlite toJSON
 #' @importFrom utils URLencode adist packageVersion write.csv
 #' @importFrom stats median
 #' @importFrom graphics barplot points
@@ -62,12 +61,12 @@ tubern_GET <- function(path, query = NULL, ...) { # nolint: object_name_linter.
 #'
 #' @param path path to specific API request URL
 #' @param query query list
-#' @param body passing image through body
+#' @param body Named list to encode as JSON.
 #' @param \dots Ignored; kept for backward compatibility.
 #'
 #' @return list
 
-tubern_POST <- function(path, query = NULL, body = "", ...) { # nolint: object_name_linter.
+tubern_POST <- function(path, query = NULL, body = NULL, ...) { # nolint: object_name_linter.
   .api_request("POST", path, query = query, body = body, ...)
 }
 
@@ -76,12 +75,12 @@ tubern_POST <- function(path, query = NULL, body = "", ...) { # nolint: object_n
 #'
 #' @param path path to specific API request URL
 #' @param query query list
-#' @param body passing image through body
+#' @param body Named list to encode as JSON.
 #' @param \dots Ignored; kept for backward compatibility.
 #'
 #' @return list
 
-tubern_PUT <- function(path, query = NULL, body = "", ...) { # nolint: object_name_linter.
+tubern_PUT <- function(path, query = NULL, body = NULL, ...) { # nolint: object_name_linter.
   .api_request("PUT", path, query = query, body = body, ...)
 }
 
@@ -90,11 +89,11 @@ tubern_PUT <- function(path, query = NULL, body = "", ...) { # nolint: object_na
 #'
 #' @param path path to specific API request URL
 #' @param query query list
-#' @param body passing image through body
+#' @param body Named list to encode as JSON.
 #' @param \dots Ignored; kept for backward compatibility.
 #'
 #' @return list
 
-tubern_DELETE <- function(path, query = NULL, body = "", ...) { # nolint: object_name_linter.
+tubern_DELETE <- function(path, query = NULL, body = NULL, ...) { # nolint: object_name_linter.
   .api_request("DELETE", path, query = query, body = body, ...)
 }

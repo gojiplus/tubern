@@ -14,7 +14,7 @@ test_that("add_group constructs correct API call", {
   expect_equal(res$method, "POST")
   expect_equal(res$path, "groups")
   expect_null(res$query)
-  expect_equal(res$body, jsonlite::toJSON(resource_details, auto_unbox = TRUE))
+  expect_equal(res$body, resource_details)
 })
 
 test_that("list_groups constructs correct API call", {
@@ -44,7 +44,7 @@ test_that("update_group constructs correct API call", {
   expect_equal(res$method, "PUT")
   expect_equal(res$path, "groups")
   expect_null(res$query)
-  expect_equal(res$body, jsonlite::toJSON(resource_details, auto_unbox = TRUE))
+  expect_equal(res$body, resource_details)
 })
 
 test_that("delete_group constructs correct API call", {
@@ -58,7 +58,7 @@ test_that("delete_group constructs correct API call", {
   expect_equal(res$method, "DELETE")
   expect_equal(res$path, "groups")
   expect_equal(res$query, list(id = "grp123"))
-  expect_equal(res$body, "")
+  expect_null(res$body)
 })
 
 test_that("group pages retain filters and resume after the last complete page", {

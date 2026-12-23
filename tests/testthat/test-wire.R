@@ -1,0 +1,30 @@
+test_that("group writes send an object once and deletes send no body", {
+  skip_if_not_installed("webfakes")
+  app <- webfakes::new_app()
+  app$use(webfakes::mw_raw("application/json"))
+  echo <- function(req, res) {
+    if (!length(req$raw)) return(res$set_status(204L)$send(""))
+    res$set_type("application/json")$send(req$raw)
+  }
+  app$post("/v2/groups", echo)
+  app$put("/v2/groups", echo)
+  app$post("/v2/groupItems", echo)
+  app$delete("/v2/groups", echo)
+  app$delete("/v2/groupItems", echo)
+  server <- webfakes::new_app_process(app)
+  withr::defer(server$stop())
+  local_mocked_bindings(.api_base = server$url("/v2"))
+  withr::local_options(google_token = fake_token())
+  group <- list(snippet = list(title = "News"), contentDetails = list(itemType = "youtube#video"))
+  update <- list(id = "g", snippet = list(title = "Sports"))
+  item <- list(groupId = "g", resource = list(id = "v"))
+  expect_equal(add_group(group), group)
+  expect_equal(update_group(update), update)
+  expect_equal(add_group_item(item), item)
+  expect_identical(delete_group("g"), list())
+  expect_identical(delete_group_item("i"), list())
+})
+
+test_that("invalid filter names fail before the request", {
+  expect_error(.validate_filters("subscriberStatus==SUBSCRIBED"), class = "tubern_parameter_error")
+})

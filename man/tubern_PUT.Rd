@@ -4,14 +4,14 @@
 \alias{tubern_PUT}
 \title{PUT}
 \usage{
-tubern_PUT(path, query = NULL, body = "", ...)
+tubern_PUT(path, query = NULL, body = NULL, ...)
 }
 \arguments{
 \item{path}{path to specific API request URL}
 
 \item{query}{query list}
 
-\item{body}{passing image through body}
+\item{body}{Named list to encode as JSON.}
 
 \item{\dots}{Ignored; kept for backward compatibility.}
 }

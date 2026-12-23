@@ -17,6 +17,5 @@
 update_group <- function(resource_details, ...) {
   assert_list(resource_details, .var.name = "resource_details")
 
-  json_arg <- toJSON(resource_details, auto_unbox = TRUE)
-  tubern_PUT("groups", body = json_arg, encode = "json", ...)
+  tubern_PUT("groups", body = resource_details, ...)
 }

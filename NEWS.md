@@ -1,5 +1,11 @@
 # tubern 0.6.0
 
+## Bug fixes
+
+* Group writes send a single JSON object. Deletions send no request body.
+* On Unix, newly saved tokens are readable only by their owner. An
+  expired token without a refresh token requires a new sign-in.
+
 ## New features
 
 * `get_report(async = TRUE)` returns a promise for a YouTube Analytics
@@ -13,7 +19,7 @@
 
 * The HTTP layer moved from httr to httr2, and so did authentication. Tokens
   saved by earlier versions are httr `Token2.0` objects, which httr2 cannot
-  use, so **you have to run `yt_oauth()` once more**. `yt_oauth()` says so
+  use, so **run `yt_oauth(app_id, app_secret)` once more**. `yt_oauth()` says so
   when it finds an old token rather than failing later with something obscure.
 * The token cache is now `.tubern-oauth`, not `.httr-oauth`. `.httr-oauth` is
   httr's *shared* cache: other packages in the same working directory read it

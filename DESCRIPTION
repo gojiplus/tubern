@@ -17,7 +17,6 @@ Encoding: UTF-8
 Language: en-US
 Imports:
     httr2 (>= 1.1.0),
-    jsonlite,
     checkmate,
     rlang (>= 1.1.0)
 Config/testthat/edition: 3

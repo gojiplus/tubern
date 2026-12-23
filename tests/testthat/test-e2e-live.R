@@ -1,15 +1,6 @@
 ## End-to-end tests against the live YouTube Analytics API, covering the whole
 ## path: request -> response -> yt_as_data_frame() -> usable numbers.
 ##
-## Nothing here ran before. skip_if_no_token() only consulted
-## getOption("google_token"), which nothing but yt_oauth() sets, so the two
-## pre-existing "live" tests skipped on every machine -- and the one that
-## existed asserted only expect_type(x, "list"), which an error body satisfies.
-##
-## These are gated on TUBERN_E2E as well as a token: they spend real quota, and
-## a contributor with a stale .httr-oauth should not start issuing requests
-## because they ran the suite.
-##
 ## The assertions are identities rather than golden numbers. A channel's view
 ## count changes; that its per-day figures sum to its undimensioned total does
 ## not.
@@ -21,7 +12,7 @@ e2e_report <- function(...) {
 }
 
 test_that("a real response has the documented envelope", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   r <- e2e_report(
     metrics = "views,estimatedMinutesWatched", dimensions = "day",
     start_date = WINDOW[1], end_date = WINDOW[2]
@@ -48,7 +39,7 @@ test_that("a real response has the documented envelope", {
 })
 
 test_that("yt_as_data_frame() turns that into a frame of the right shape and types", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   r <- e2e_report(
     metrics = "views,estimatedMinutesWatched", dimensions = "day",
     start_date = WINDOW[1], end_date = WINDOW[2]
@@ -73,7 +64,7 @@ test_that("yt_as_data_frame() turns that into a frame of the right shape and typ
 })
 
 test_that("per-day figures sum to the undimensioned total", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   # The identity that makes the numbers mean something: if parsing dropped,
   # duplicated or misaligned a row, this stops holding.
   total <- as.numeric(
@@ -96,7 +87,7 @@ test_that("per-day figures sum to the undimensioned total", {
 })
 
 test_that("sort and max_results are honoured", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   df <- yt_as_data_frame(
     e2e_report(
       metrics = "views", dimensions = "day",
@@ -109,7 +100,7 @@ test_that("sort and max_results are honoured", {
 })
 
 test_that("metrics come back as columns in the order requested", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   a <- yt_as_data_frame(e2e_report(
     metrics = "views,estimatedMinutesWatched",
     start_date = WINDOW[1], end_date = WINDOW[2]
@@ -126,7 +117,7 @@ test_that("metrics come back as columns in the order requested", {
 })
 
 test_that("the month dimension survives conversion without being mangled", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   # The API returns "2023-02", which is not a parseable date. .parse_column_types()
   # tries as.Date() on any column called month and must leave it alone when that
   # fails, rather than turning the column into NA.
@@ -147,7 +138,7 @@ test_that("the month dimension survives conversion without being mangled", {
 })
 
 test_that("a window with no data yields an empty frame, not an error", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   r <- e2e_report(
     metrics = "views", dimensions = "day",
     start_date = "2019-01-01", end_date = "2019-01-07"
@@ -161,7 +152,7 @@ test_that("a window with no data yields an empty frame, not an error", {
 })
 
 test_that("yt_as_tibble() matches yt_as_data_frame() apart from class", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   skip_if_not_installed("tibble")
   r <- e2e_report(
     metrics = "views", dimensions = "day",
@@ -177,7 +168,7 @@ test_that("yt_as_tibble() matches yt_as_data_frame() apart from class", {
 })
 
 test_that("the metrics 0.5.1 removed are in fact rejected by the API", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   # 0.5.1 dropped these from .valid_metrics on the strength of the reference
   # page alone. Removing a metric that works would be the same defect the
   # release set out to fix, only inverted, so pin it against the live endpoint:
@@ -203,7 +194,7 @@ test_that("the metrics 0.5.1 removed are in fact rejected by the API", {
 })
 
 test_that("dimensions 0.5.1 added are accepted by the API", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   # Paired with the metric each report actually requires. Pairing them all with
   # "views" produces a 400 that says nothing about whether the dimension exists.
   tok <- getOption("google_token")
@@ -228,7 +219,7 @@ test_that("dimensions 0.5.1 added are accepted by the API", {
 })
 
 test_that("the reporting wrappers all return convertible responses", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   wrappers <- list(
     get_channel_overview = function() get_channel_overview("2023-01-01", "2023-12-31"),
     get_top_videos = function() get_top_videos("2023-01-01", "2023-12-31"),
@@ -251,7 +242,7 @@ test_that("the reporting wrappers all return convertible responses", {
 })
 
 test_that("get_revenue_report needs the monetary scope and says so", {
-  skip_if_not_e2e()
+  skip_if_no_token()
   # Kept separate: this token carries yt-analytics.readonly, not
   # yt-analytics-monetary.readonly, so the API answers 401. That is the correct
   # outcome for this credential, and the point is that the failure is a clean

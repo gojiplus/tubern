@@ -1,0 +1,26 @@
+test_that("old caches are rejected before browser authorization", {
+  path <- withr::local_tempfile()
+  old <- structure(list(value = "fixture"), class = "Token2.0")
+  saveRDS(old, path)
+  local_mocked_bindings(oauth_flow_auth_code = function(...) stop("browser opened"))
+  expect_error(yt_oauth("id.apps.googleusercontent.com", "secret", token = path),
+               "different .*token.* path")
+  expect_identical(readRDS(path), old)
+})
+
+test_that("an expired cache without a client gives actionable advice", {
+  token <- fake_token()
+  token$expires_at <- 1
+  withr::local_options(google_token = token, tubern.oauth_client = NULL)
+  expect_error(yt_access_token(), "app_id")
+  token$refresh_token <- "fixture"
+  withr::local_options(google_token = token)
+  expect_error(yt_access_token(), "app_id")
+})
+
+test_that("a saved token is private", {
+  skip_on_os("windows")
+  path <- withr::local_tempfile()
+  .save_token_file(fake_token(), path)
+  expect_equal(as.integer(file.mode(path)), strtoi("600", 8))
+})

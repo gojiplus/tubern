@@ -56,13 +56,13 @@ yt_access_token <- function() {
   yt_check_token()
   token <- getOption("google_token")
 
-  if (.token_expired(token) && !is.null(token$refresh_token)) {
+  if (.token_expired(token)) {
     client <- getOption("tubern.oauth_client")
-    if (is.null(client)) {
+    if (is.null(client) || is.null(token$refresh_token)) {
       tubern_abort(
         c(
           "The access token has expired and cannot be refreshed.",
-          "Run yt_oauth() again to authenticate."
+          "Run yt_oauth(app_id, app_secret) with the original app credentials."
         ),
         class = "auth"
       )
@@ -73,7 +73,7 @@ yt_access_token <- function() {
         tubern_abort(
           c(
             paste("Could not refresh the access token:", conditionMessage(e)),
-            "Run yt_oauth() again to authenticate."
+            "Run yt_oauth(app_id, app_secret) with the original app credentials."
           ),
           class = "auth"
         )
@@ -104,21 +104,12 @@ yt_access_token <- function() {
 #' @keywords internal
 #' @noRd
 .save_token_file <- function(token, path) {
-  if (file.exists(path)) {
-    existing <- tryCatch(suppressWarnings(readRDS(path)), error = function(e) NULL)
-    is_httr_cache <- inherits(existing, "Token2.0") ||
-      (is.list(existing) && length(existing) > 0 &&
-         inherits(existing[[1]], "Token2.0"))
-    if (is_httr_cache) {
-      tubern_abort(
-        c(
-          paste0(path, " holds an httr token cache, which other packages read."),
-          "Refusing to overwrite it. Pass a different `token` path.",
-          "The default is .tubern-oauth."
-        ),
-        class = "auth"
-      )
-    }
+  if (file.exists(path)) .read_token_file(path)
+  if (!file.exists(path) && !file.create(path)) {
+    tubern_abort("Cannot create the token cache.", class = "auth")
+  }
+  if (.Platform$OS.type == "unix" && !Sys.chmod(path, "0600")) {
+    tubern_abort("Cannot restrict the token cache to its owner.", class = "auth")
   }
   saveRDS(token, path)
   invisible(path)
@@ -152,19 +143,11 @@ yt_access_token <- function() {
     return(saved)
   }
 
-  # An httr cache is a list of Token2.0 objects keyed by hash.
-  looks_like_httr <- inherits(saved, "Token2.0") ||
-    (is.list(saved) && length(saved) > 0 && inherits(saved[[1]], "Token2.0"))
-  if (looks_like_httr) {
-    tubern_inform(
-      c(
-        paste0("The token in ", path, " was created by an older version."),
-        "tubern now authenticates with httr2, so it cannot be reused.",
-        "Authenticating again; the new token replaces it."
-      )
-    )
-    return(NULL)
-  }
-
-  NULL
+  tubern_abort(
+    c(
+      paste0(path, " is not a tubern token. Refusing to overwrite it."),
+      "Pass a different `token` path. The default is .tubern-oauth."
+    ),
+    class = "auth"
+  )
 }
