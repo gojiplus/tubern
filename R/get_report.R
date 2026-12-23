@@ -38,7 +38,13 @@
 #' entity to retrieve.''
 #' @param \dots Additional arguments passed to \code{\link[tubern]{tubern_GET}}.
 #'
-#' @return named list
+#' @param async If TRUE, return a promise for the report. Requires promises
+#'   and later. Argument validation and OAuth token refresh happen before the
+#'   request. The HTTP request and retry delays run without blocking R.
+#' @return A named list by default. With \code{async = TRUE}, a promise that
+#'   resolves to the same list or rejects with a tubern error. Callbacks
+#'   need a running R event loop. In a standalone script use the default
+#'   unless the script drives the event loop.
 #'
 #' @export
 #'
@@ -65,6 +71,9 @@
 #'   start_date = "2020-01-01", end_date = "2020-01-31"
 #' )
 #'
+#' pending <- get_report("channel==MINE", "views", "last_7_days", async = TRUE)
+#' promises::then(pending, function(report) print(yt_as_data_frame(report)))
+#'
 #' # Report with video filtering (requires dimensions = "video")
 #' get_report(
 #'   ids = "channel==MINE",
@@ -86,7 +95,8 @@ get_report <- function(ids, metrics, start_date = NULL, end_date = NULL,
                        currency = NULL, dimensions = NULL, filters = NULL,
                        include_historical_channel_data = NULL, # nolint: object_length_linter.
                        max_results = NULL, sort = NULL,
-                       start_index = NULL, ...) {
+                       start_index = NULL, ..., async = FALSE) {
+  assert_flag(async)
   assert_string(ids, .var.name = "ids")
 
   if (!grepl("^(channel|contentOwner)==", ids)) {
@@ -153,7 +163,7 @@ get_report <- function(ids, metrics, start_date = NULL, end_date = NULL,
     assert_int(start_index, lower = 1, .var.name = "start_index")
   }
 
-  # httr percent-encodes query values itself; encoding here too would double-
+  # httr2 percent-encodes query values itself; encoding here too would double-
   # encode anything that needs escaping.
   querylist <- list(
     ids = ids,
@@ -170,5 +180,5 @@ get_report <- function(ids, metrics, start_date = NULL, end_date = NULL,
     startIndex = start_index
   )
 
-  tubern_GET("reports", querylist, ...)
+  tubern_GET("reports", querylist, ..., async = async)
 }

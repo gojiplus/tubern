@@ -16,7 +16,8 @@ get_report(
   max_results = NULL,
   sort = NULL,
   start_index = NULL,
-  ...
+  ...,
+  async = FALSE
 )
 }
 \arguments{
@@ -65,9 +66,16 @@ that determine the sort order for YouTube}
 entity to retrieve.''}
 
 \item{\dots}{Additional arguments passed to \code{\link[tubern]{tubern_GET}}.}
+
+\item{async}{If TRUE, return a promise for the report. Requires promises
+and later. Argument validation and OAuth token refresh happen before the
+request. The HTTP request and retry delays run without blocking R.}
 }
 \value{
-named list
+A named list by default. With \code{async = TRUE}, a promise that
+  resolves to the same list or rejects with a tubern error. Callbacks
+  need a running R event loop. In a standalone script use the default
+  unless the script drives the event loop.
 }
 \description{
 Retrieves YouTube Analytics reports containing YouTube Analytics data.
@@ -93,6 +101,9 @@ get_report(
   ids = "channel==MINE", metrics = "views",
   start_date = "2020-01-01", end_date = "2020-01-31"
 )
+
+pending <- get_report("channel==MINE", "views", "last_7_days", async = TRUE)
+promises::then(pending, function(report) print(yt_as_data_frame(report)))
 
 # Report with video filtering (requires dimensions = "video")
 get_report(

@@ -62,6 +62,7 @@ tubern_inform <- function(message, class = NULL, ...) {
 #' @param base_delay Base delay in seconds between retries (default: 1)
 #' @param max_delay Maximum delay in seconds (default: 60)
 #' @param retry_on HTTP status codes to retry on (default: 429, 500, 502, 503, 504)
+#' @param async Schedule retries without blocking the R session.
 #' @return Result of the expression if successful
 #' @keywords internal
 #' @noRd
@@ -69,74 +70,48 @@ with_retry <- function(expr,
                        max_tries = 3,
                        base_delay = 1,
                        max_delay = 60,
-                       retry_on = c(429L, 500L, 502L, 503L, 504L)) {
+                       retry_on = c(429L, 500L, 502L, 503L, 504L),
+                       async = FALSE) {
   # Re-evaluate the caller's expression on each attempt. Forcing the same
   # promise repeatedly warns ("restarting interrupted promise evaluation") and
   # memoises a successful result, so a retry would replay a stale value.
   call_expr <- substitute(expr)
   call_env <- parent.frame()
 
-  # A distinct sentinel, so that a genuine NULL result is not read as a retry.
-  retry_signal <- new.env(parent = emptyenv())
+  perform <- function(attempt) {
+    on_failure <- function(error) {
+      quota <- inherits(error, "tubern_quota_error")
+      transient <- inherits(error, "tubern_api_error") &&
+        !is.null(error$status_code) && error$status_code %in% retry_on
+      if (attempt >= max_tries || !(quota || transient)) stop(error)
 
-  attempt <- 1
-  last_error <- NULL
-
-
-  while (attempt <= max_tries) {
-    result <- tryCatch(
-      {
-        eval(call_expr, call_env)
-      },
-      tubern_quota_error = function(e) {
-        if (attempt < max_tries) {
-          delay <- min(base_delay * (2^(attempt - 1)), max_delay)
-          tubern_inform(
-            sprintf(
-              "Rate limited. Retrying in %.1f seconds (attempt %d/%d)...",
-              delay, attempt, max_tries
-            ),
-            class = "retry"
-          )
-          Sys.sleep(delay)
-        }
-        last_error <<- e # nolint: assignment_linter.
-        retry_signal
-      },
-      tubern_api_error = function(e) {
-        status <- e$status_code
-        if (!is.null(status) && status %in% retry_on && attempt < max_tries) {
-          delay <- min(base_delay * (2^(attempt - 1)), max_delay)
-          tubern_inform(
-            sprintf(
-              "Transient error (HTTP %d). Retrying in %.1f seconds (attempt %d/%d)...",
-              status, delay, attempt, max_tries
-            ),
-            class = "retry"
-          )
-          Sys.sleep(delay)
-          last_error <<- e # nolint: assignment_linter.
-          return(retry_signal)
-        }
-        stop(e)
-      },
-      error = function(e) {
-        stop(e)
+      delay <- min(base_delay * 2^(attempt - 1), max_delay)
+      reason <- if (quota) {
+        "Rate limited"
+      } else {
+        sprintf("Transient error (HTTP %d)", error$status_code)
       }
-    )
-
-    if (!identical(result, retry_signal)) {
-      return(result)
+      tubern_inform(
+        sprintf(
+          "%s. Retrying in %.1f seconds (attempt %d/%d)...", reason, delay, attempt, max_tries
+        ),
+        class = "retry"
+      )
+      if (async) {
+        timer <- promises::promise(function(resolve, reject) {
+          later::later(function() resolve(NULL), delay)
+        })
+        return(promises::then(timer, function(value) perform(attempt + 1L)))
+      }
+      Sys.sleep(delay)
+      perform(attempt + 1L)
     }
 
-    attempt <- attempt + 1
+    if (async) return(promises::catch(eval(call_expr, call_env), on_failure))
+    tryCatch(eval(call_expr, call_env), tubern_error = on_failure)
   }
 
-  if (!is.null(last_error)) {
-    stop(last_error)
-  }
-
-  tubern_abort("Maximum retry attempts exceeded", class = "api")
+  perform(1L)
 }
 
 #' Enhanced API request function with better error handling
@@ -147,14 +122,36 @@ with_retry <- function(expr,
 #' @param body Request body
 #' @param ... Additional parameters
 #' @param retry Logical. Whether to use retry logic (default: TRUE)
-#' @return API response
+#' @param async Whether to return a promise for an Analytics report.
+#' @return API response or promise
 #' @keywords internal
 #' @noRd
-.api_request_enhanced <- function(method, path, query = NULL, body = NULL, ..., retry = TRUE) {
+.api_request_enhanced <- function(method, path, query = NULL, body = NULL, ...,
+                                  retry = TRUE, async = FALSE) {
   yt_check_token()
 
   if (!method %in% c("GET", "POST", "PUT", "DELETE")) {
     tubern_abort(paste("Unsupported HTTP method:", method), class = "parameter")
+  }
+
+  if (async) {
+    if (method != "GET" || path != "reports") {
+      tubern_abort("Only report requests support async = TRUE.", class = "parameter")
+    }
+    if (!requireNamespace("promises", quietly = TRUE) ||
+          !requireNamespace("later", quietly = TRUE) ||
+          !requireNamespace("curl", quietly = TRUE)) {
+      tubern_abort("Install promises, later and curl for async reports.", class = "dependency")
+    }
+    # Keep retries on the same account even if the user changes the active token.
+    access_token <- yt_access_token()
+    pool <- curl::new_pool()
+  }
+
+  network_error <- function(error) {
+    tubern_abort(
+      paste("Network error:", conditionMessage(error)), class = "network", parent = error
+    )
   }
 
   make_request <- function() {
@@ -162,7 +159,7 @@ with_retry <- function(expr,
     req <- req_url_path_append(req, path)
     if (length(query)) req <- req_url_query(req, !!!query)
     req <- req_method(req, method)
-    req <- req_auth_bearer_token(req, yt_access_token())
+    req <- req_auth_bearer_token(req, if (async) access_token else yt_access_token())
     req <- req_user_agent(req, paste0(
       "tubern/", utils::packageVersion("tubern"),
       " (https://github.com/gojiplus/tubern)"
@@ -173,21 +170,17 @@ with_retry <- function(expr,
     # httr2_http_* conditions before that code ever runs.
     req <- req_error(req, is_error = function(resp) FALSE)
 
-    resp <- tryCatch(
-      req_perform(req),
-      httr2_failure = function(e) {
-        tubern_abort(
-          paste("Network error:", conditionMessage(e)),
-          class = "network"
-        )
-      }
-    )
-
-    .handle_api_response(resp, query = query)
+    parse_response <- function(response) .handle_api_response(response, query = query)
+    if (async) {
+      pending <- httr2::req_perform_promise(req, pool = pool)
+      return(promises::then(pending, parse_response, network_error))
+    }
+    response <- tryCatch(req_perform(req), httr2_failure = network_error)
+    parse_response(response)
   }
 
   if (retry) {
-    with_retry(make_request())
+    with_retry(make_request(), async = async)
   } else {
     make_request()
   }

@@ -1,5 +1,8 @@
 # tubern (development version)
 
+* `get_report(async = TRUE)` returns a promise for a YouTube Analytics
+  report. Requests and retry delays run without blocking R. Calls remain
+  synchronous by default.
 * `list_groups()` can collect multiple pages with `max_pages` and return
   one row per group with `simplify = TRUE`. It stops before requesting a
   repeated page token. The default remains a single page as a list.

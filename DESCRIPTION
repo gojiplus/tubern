@@ -23,6 +23,10 @@ Imports:
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Suggests:
+    curl,
+    later,
+    promises,
+    webfakes,
     knitr (>= 1.11),
     testthat,
     httptest2,

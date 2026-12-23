@@ -66,6 +66,30 @@ report <- get_report(
 )
 ```
 
+#### Keep working while a report loads
+
+In the development version, install `promises` and `later` and use
+`async = TRUE` in an interactive R session or Shiny app. YouTube Analytics
+returns the report in one response. The callback receives the same list
+that a synchronous call would return.
+
+```r
+pending <- get_report(
+  ids = "channel==MINE", metrics = "views",
+  start_date = "last_7_days", async = TRUE
+)
+promises::then(
+  pending,
+  function(report) print(yt_as_data_frame(report)),
+  function(error) message(conditionMessage(error))
+)
+```
+
+Validation and OAuth token refresh happen before the request starts.
+The request and any retry delays leave R free. Keep the session running
+so callbacks can run. For standalone scripts the default synchronous call
+is usually simpler.
+
 ### 3. Instant Data Analysis & Visualization
 
 ```r
